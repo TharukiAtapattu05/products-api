@@ -50,4 +50,9 @@ public class ProductController {
             @org.springframework.web.bind.annotation.RequestParam String name){
         return productService.findByName(name);
     }
+
+    @GetMapping("/summaries")
+    public List<String> getSummaries() {
+        return productService.getAllSummaries();
+    }
 }
