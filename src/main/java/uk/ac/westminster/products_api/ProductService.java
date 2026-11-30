@@ -1,63 +1,45 @@
 package uk.ac.westminster.products_api;
 
 import org.springframework.stereotype.Service;
+import uk.ac.westminster.products_api.repository.ProductRepository;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class ProductService {
 
-    private List<Product> products = new ArrayList<>();
-    private Long nextId = 1L;
+    private final ProductRepository productRepository;
 
-    public ProductService(){
-        products.add(new DigitalProduct(
-                nextId++, "Clean Code (E-book)", 29.99,
-                "/downloads/clean-code.pdf", 4.2));
-        products.add(new PhysicalProduct(
-                nextId++, "27-inch Monitor", 249.99,
-                5.4, "61cm x 41cm x 18cm"));
+    //Constructor Injection
+    public ProductService(ProductRepository productRepository){
+        this.productRepository = productRepository;
     }
 
-
     public List<Product> getAllProducts() {
-        return products;
+        return productRepository.findAll();
     }
 
     public Product addProduct(Product product) {
-        product.setId(nextId++); // use the value, then add one
-        products.add(product);
-        return product;
+        return productRepository.save(product);
     }
 
     public Product getById(Long id){
-        for(Product product : products){
-            if(product.getId().equals(id)){
-                return product;
-            }
-        }
-        return null;
+        return productRepository.findById(id);
     }
 
     public boolean deleteById(Long id){
-        return products.removeIf(product ->
-                product.getId().equals(id)
-        );
+        return productRepository.deleteById(id);
     }
 
     public List<Product> findByName(String name){
-        return products.stream()
-                .filter(product ->
-                        product.getName().equalsIgnoreCase(name))
-                .toList();
+        return productRepository.findByName(name);
     }
 
     public List<String> getAllSummaries(){
 
         List<String> summaries = new ArrayList<>();
 
-        for(Product p : products){
+        for(Product p : productRepository.findAll()){
             summaries.add(p.getSummary());
         }
         return summaries;
